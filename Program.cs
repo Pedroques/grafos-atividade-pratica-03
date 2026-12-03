@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 class Program
@@ -343,6 +343,162 @@ class Program
     // PARTE 3 - TESTES E ANÁLISE DOS RESULTADOS (GEOVANNA MIRANDA)
     // =========================================================================
 
+    // Registra um conflito nas duas posições da matriz (grafo não direcionado)
+    static void AdicionarConflito(int a, int b)
+    {
+        matrizAdjacencia[a, b] = 1;
+        matrizAdjacencia[b, a] = 1;
+    }
+
+    // Cenário 1: 8 disciplinas com conflitos variados
+    static void CarregarCenario1()
+    {
+        Console.Clear();
+
+        nomesDisciplinas = new string[]
+        {
+            "Algoritmos",        // V0
+            "Banco de Dados",    // V1
+            "Eng. de Software",  // V2
+            "Redes",             // V3
+            "Sist. Operacionais",// V4
+            "Grafos",            // V5
+            "Calculo",           // V6
+            "Ingles"             // V7
+        };
+
+        matrizAdjacencia = new int[nomesDisciplinas.Length, nomesDisciplinas.Length];
+        coresAtribuidas = null;
+
+        AdicionarConflito(0, 1);
+        AdicionarConflito(0, 2);
+        AdicionarConflito(1, 2);
+        AdicionarConflito(1, 3);
+        AdicionarConflito(2, 4);
+        AdicionarConflito(3, 4);
+        AdicionarConflito(3, 5);
+        AdicionarConflito(4, 6);
+        AdicionarConflito(5, 6);
+        AdicionarConflito(5, 7);
+        AdicionarConflito(6, 7);
+        AdicionarConflito(0, 5);
+
+        Console.WriteLine("Cenário de Teste 1 carregado (8 disciplinas e 12 conflitos).");
+        Console.WriteLine("Use a opção 2 para ver o grafo e a opção 3 para executar a coloração.");
+        Console.WriteLine("Pressione ENTER para retornar ao menu...");
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+    // Cenário 2: 10 disciplinas divididas em dois grupos (A e B).
+    // Cada disciplina do grupo A tem conflito com todas do grupo B,
+    // exceto com a sua "par" (A1 não conflita com B1, A2 com B2...).
+    // A ordem de cadastro intercala os grupos, o que prejudica o guloso.
+    static void CarregarCenario2()
+    {
+        Console.Clear();
+
+        nomesDisciplinas = new string[]
+        {
+            "Fisica A1",     // V0
+            "Quimica B1",    // V1
+            "Fisica A2",     // V2
+            "Quimica B2",    // V3
+            "Fisica A3",     // V4
+            "Quimica B3",    // V5
+            "Fisica A4",     // V6
+            "Quimica B4",    // V7
+            "Fisica A5",     // V8
+            "Quimica B5"     // V9
+        };
+
+        matrizAdjacencia = new int[nomesDisciplinas.Length, nomesDisciplinas.Length];
+        coresAtribuidas = null;
+
+        // Grupo A = índices pares, Grupo B = índices ímpares
+        for (int a = 0; a < nomesDisciplinas.Length; a += 2)
+        {
+            for (int b = 1; b < nomesDisciplinas.Length; b += 2)
+            {
+                if (b != a + 1)
+                {
+                    AdicionarConflito(a, b);
+                }
+            }
+        }
+
+        Console.WriteLine("Cenário de Teste 2 carregado (10 disciplinas e 20 conflitos).");
+        Console.WriteLine("Use a opção 2 para ver o grafo e a opção 3 para executar a coloração.");
+        Console.WriteLine("Pressione ENTER para retornar ao menu...");
+        Console.ReadLine();
+        Console.Clear();
+    }
+
+    // Confere se alguma aresta liga duas disciplinas com a mesma cor
+    static void VerificarConflitos()
+    {
+        Console.Clear();
+
+        if (nomesDisciplinas == null || matrizAdjacencia == null)
+        {
+            Console.WriteLine("Nenhum grafo foi cadastrado!");
+        }
+        else if (coresAtribuidas == null)
+        {
+            Console.WriteLine("Execute a coloração (opção 3) antes de verificar os conflitos!");
+        }
+        else
+        {
+            int quantidade = nomesDisciplinas.Length;
+            int arestasVerificadas = 0;
+            int conflitosEncontrados = 0;
+
+            Console.WriteLine("=================================================");
+            Console.WriteLine("            VERIFICAÇÃO DE CONFLITOS             ");
+            Console.WriteLine("=================================================");
+
+            for (int i = 0; i < quantidade; i++)
+            {
+                // Toda disciplina precisa ter recebido uma cor
+                if (coresAtribuidas[i] < 0)
+                {
+                    Console.WriteLine($"[ERRO] {nomesDisciplinas[i]} ficou sem horário!");
+                    conflitosEncontrados++;
+                }
+
+                // j começa em i + 1 para olhar cada aresta uma única vez
+                for (int j = i + 1; j < quantidade; j++)
+                {
+                    if (matrizAdjacencia[i, j] == 1)
+                    {
+                        arestasVerificadas++;
+
+                        if (coresAtribuidas[i] == coresAtribuidas[j])
+                        {
+                            Console.WriteLine($"[CONFLITO] {nomesDisciplinas[i]} e {nomesDisciplinas[j]} estão no mesmo horário (cor {coresAtribuidas[i]})");
+                            conflitosEncontrados++;
+                        }
+                    }
+                }
+            }
+
+            Console.WriteLine($"Arestas verificadas: {arestasVerificadas}");
+
+            if (conflitosEncontrados == 0)
+            {
+                Console.WriteLine("Resultado: nenhum conflito encontrado. A alocação é válida!");
+            }
+            else
+            {
+                Console.WriteLine($"Resultado: {conflitosEncontrados} problema(s) encontrado(s). A alocação NÃO é válida!");
+            }
+        }
+
+        Console.WriteLine("\nPressione ENTER para retornar ao menu...");
+        Console.ReadLine();
+        Console.Clear();
+    }
+
 
 
 
@@ -366,7 +522,10 @@ class Program
             // [PEDRO] Opção da Parte 2
             Console.WriteLine("3. Executar Coloração Gulosa e Gerar Tabela de Horários");
 
-            // [GEOVANNA] Adicionar opções da Parte 3 aqui (ex: Cenários de Teste e Verificação)
+            // [GEOVANNA] Opções da Parte 3
+            Console.WriteLine("4. Carregar Cenário de Teste 1 (8 disciplinas)");
+            Console.WriteLine("5. Carregar Cenário de Teste 2 (10 disciplinas)");
+            Console.WriteLine("6. Verificar Conflitos da Coloração");
 
             Console.WriteLine("0. Sair");
             Console.WriteLine("-----------------------------------------------------------------");
@@ -392,7 +551,18 @@ class Program
                 case 3:
                     ExecutarColoracaoGulosa();
                     break;
-                // [GEOVANNA] Adicionar cases da Parte 3 aqui
+                // [GEOVANNA] Cases da Parte 3
+                case 4:
+                    CarregarCenario1();
+                    break;
+
+                case 5:
+                    CarregarCenario2();
+                    break;
+
+                case 6:
+                    VerificarConflitos();
+                    break;
 
                 case 0:
                     Console.WriteLine("\nEncerrando o sistema... Obrigado!");
